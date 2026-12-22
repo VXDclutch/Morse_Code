@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>CW Trainer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>CW Trainer</h1>
+      <p class="subtitle">Straight key &middot; fixed 8 WPM by default</p>
+    </div>
+    <div id="connection" class="connection offline" role="status" aria-live="polite">
+      <span class="dot" aria-hidden="true"></span>
+      <span id="connection-text">Connecting&hellip;</span>
+    </div>
+  </header>
+
+  <main>
+    <section id="live-card" class="card live-card" aria-label="Live timing">
+      <div class="card-head">
+        <h2>Live timing</h2>
+        <span class="hint">browser clock, device-corrected on release</span>
+      </div>
+
+      <div class="bar-block">
+        <div class="bar-title">
+          <span>Key down</span>
+          <span class="bar-reading"><span id="press-shape" class="shape">&#8226;</span> <span id="press-value">0.00u</span></span>
+        </div>
+        <div class="bar-track" id="press-track">
+          <div class="bar-fill" id="press-fill"></div>
+          <span class="tick" style="left:20%"><i></i><b>1u</b></span>
+          <span class="boundary" style="left:40%"><b>2u</b></span>
+          <span class="tick" style="left:60%"><i></i><b>3u</b></span>
+        </div>
+        <div class="bar-foot">
+          <span id="press-class">waiting for a press</span>
+          <span>dit &lt; 2u &middot; dah &ge; 2u</span>
+        </div>
+      </div>
+
+      <div class="bar-block">
+        <div class="bar-title">
+          <span>Gap</span>
+          <span class="bar-reading"><span id="gap-value">0.00u</span></span>
+        </div>
+        <div class="bar-track gap-track" id="gap-track">
+          <div class="bar-fill" id="gap-fill"></div>
+          <span class="tick" style="left:12.5%"><i></i><b>1u</b></span>
+          <span class="boundary" style="left:25%"><b>2u</b></span>
+          <span class="tick" style="left:37.5%"><i></i><b>3u</b></span>
+          <span class="boundary" style="left:62.5%"><b>5u</b></span>
+          <span class="tick" style="left:87.5%"><i></i><b>7u</b></span>
+        </div>
+        <div class="bar-foot">
+          <span id="gap-class">intra &middot; letter &middot; word</span>
+          <span>1u &middot; 3u &middot; 7u ideals</span>
+        </div>
+      </div>
+    </section>
+
+    <div id="reveal-panel" class="reveal-panel">
+      <button id="reveal-button" type="button">Reveal review</button>
+      <span>Blind mode is on. The live feed stays hidden while you key.</span>
+    </div>
+
+    <section id="feedback-card" class="card" aria-label="Symbols and decoded text">
+      <div class="card-head">
+        <h2>Symbols</h2>
+        <span class="hint">tap or hover a symbol for its measured length</span>
+      </div>
+      <div id="symbol-line" class="symbol-line" aria-live="polite"></div>
+      <div id="decoded" class="decoded" aria-live="polite"></div>
+      <div class="card-head small-head">
+        <h3>Recent elements</h3>
+      </div>
+      <div id="element-list" class="element-list"></div>
+    </section>
+
+    <section id="stats-card" class="card" aria-label="Statistics">
+      <div class="card-head">
+        <h2>Statistics</h2>
+        <span class="hint" id="stats-caption">target 8 WPM</span>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary">
+          <span class="summary-label">Measured WPM</span>
+          <strong id="measured-wpm">&mdash;</strong>
+        </div>
+        <div class="summary">
+          <span class="summary-label">Unit time</span>
+          <strong id="measured-unit">&mdash;</strong>
+        </div>
+        <div class="summary">
+          <span class="summary-label">Characters</span>
+          <strong id="chars-total">0</strong>
+        </div>
+        <div class="summary">
+          <span class="summary-label">Unknown</span>
+          <strong id="chars-unknown">0</strong>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Class</th>
+              <th scope="col">Mean</th>
+              <th scope="col">Spread</th>
+              <th scope="col">Ideal</th>
+              <th scope="col">Quality</th>
+            </tr>
+          </thead>
+          <tbody id="stats-body"></tbody>
+        </table>
+      </div>
+
+      <div class="card-head small-head">
+        <h3>Findings</h3>
+      </div>
+      <ul id="findings" class="findings"></ul>
+    </section>
+
+    <section id="controls-card" class="card" aria-label="Controls">
+      <div class="card-head">
+        <h2>Controls</h2>
+        <span class="hint">settings persist on the device</span>
+      </div>
+      <div class="controls-grid">
+        <label class="control">
+          <span>Speed</span>
+          <select id="wpm-select"></select>
+        </label>
+        <label class="control">
+          <span>Strictness</span>
+          <select id="strictness-select">
+            <option value="normal">Normal</option>
+            <option value="strict">Strict</option>
+          </select>
+        </label>
+        <label class="control check">
+          <input id="blind-toggle" type="checkbox">
+          <span>Blind mode</span>
+        </label>
+        <label class="control check">
+          <input id="buzzer-toggle" type="checkbox">
+          <span>Buzzer on</span>
+        </label>
+        <label class="control check">
+          <input id="speaker-toggle" type="checkbox">
+          <span>Speaker beep</span>
+        </label>
+        <label class="control slider">
+          <span>Beep pitch <b id="speaker-freq-value">600 Hz</b></span>
+          <input id="speaker-freq" type="range" min="200" max="1000" step="10"
+                 value="600" aria-label="Speaker beep pitch in hertz">
+        </label>
+        <button id="reset-button" class="button secondary" type="button">Reset session</button>
+        <button id="export-button" class="button" type="button">Export JSON</button>
+      </div>
+      <p class="control-note">
+        Speaker beep plays the sidetone in this browser and mutes the on-board buzzer
+        while it is on. Pitch is 200-1000 Hz.
+      </p>
+      <p id="status-line" class="status-line" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer>
+    <span>CW Trainer serves this page from the ESP32. No internet connection is needed.</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Build artifacts
+.pio/
+.vscode/
+
+# Local WiFi credentials. Never commit real secrets.
+include/secrets.h
